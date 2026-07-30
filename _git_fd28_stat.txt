@@ -1,0 +1,19 @@
+commit fd28f9a5a003794299e97e5e1c5d70db0bae63f7
+Author: Innocent Emanuel <innocent38318@gmail.com>
+Date:   Thu Jul 23 22:09:44 2026 +0200
+
+    Fix vehicle details overflow on small screens and encode asset paths.
+    
+    Prevent gallery images from forcing horizontal scroll, bake mobile layout into style.css, and URL-encode subdirectory paths like don joachim.
+    
+    Co-authored-by: Cursor <cursoragent@cursor.com>
+
+ about.php     |   2 +-
+ contact.php   |   2 +-
+ css/style.css | 115 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++-
+ footer.php    |  19 ++++++++--
+ header.php    |  23 +++++++++---
+ index.php     |   2 +-
+ js/main.js    |  19 +++++++++-
+ vehicle.php   |   2 +-
+ 8 files changed, 169 insertions(+), 15 deletions(-)

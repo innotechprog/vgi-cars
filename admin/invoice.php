@@ -38,6 +38,7 @@ $company = sales_company_details($settingsService, (string) ($sale['sale_brand']
   }
 
   body,
+  #main,
   .main,
   .section,
   .row,
@@ -53,8 +54,10 @@ $company = sales_company_details($settingsService, (string) ($sale['sale_brand']
     max-width: 100% !important;
   }
 
+  #main,
   .main {
     margin-left: 0 !important;
+    margin-top: 0 !important;
   }
 
   .section,
@@ -81,13 +84,20 @@ $company = sales_company_details($settingsService, (string) ($sale['sale_brand']
   }
 
   @page {
-    margin: 8mm;
+    size: A4;
+    margin: 6mm;
   }
 
   .invoice-document {
     position: relative !important;
     overflow: hidden !important;
     isolation: isolate !important;
+    page-break-inside: avoid;
+  }
+
+  .invoice-document img {
+    max-width: 110px !important;
+    max-height: 50px !important;
   }
 
   .invoice-watermark {

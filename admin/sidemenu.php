@@ -42,6 +42,20 @@
         <span>Subscribers</span>
       </a>
     </li>
+
+    <li class="nav-item">
+      <a class="nav-link collapsed" href="reports.php">
+        <i class="bi bi-bar-chart"></i>
+        <span>Reports</span>
+      </a>
+    </li>
+
+    <li class="nav-item">
+      <a class="nav-link collapsed" href="settings.php">
+        <i class="bi bi-gear"></i>
+        <span>Settings</span>
+      </a>
+    </li>
   </ul>
 
 </aside>

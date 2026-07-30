@@ -19,7 +19,6 @@
 
 html {
   scroll-behavior: smooth;
-  overflow-x: hidden;
 }
 
 body {
@@ -30,8 +29,6 @@ body {
     var(--bg);
   color: var(--text);
   line-height: 1.6;
-  overflow-x: hidden;
-  max-width: 100%;
 }
 
 a {

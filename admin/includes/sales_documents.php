@@ -78,18 +78,21 @@ function sales_agreement_watermark_text(array $company): string
 
 function sales_terms_conditions_block(bool $forPdf, string $fontFamily, string $fontSize): string
 {
-    $padding = $forPdf ? '10px 12px' : '14px 16px';
+    $padding = $forPdf ? '8px 10px' : '14px 16px';
     $indent = $forPdf ? '18px' : '22px';
+    $marginTop = $forPdf ? '8px' : '20px';
+    $titleMargin = $forPdf ? '4px' : '8px';
+    $itemMargin = $forPdf ? '2px' : '4px';
 
     ob_start();
     ?>
-    <div style="margin-top: 20px; border: 1px solid #888; padding: <?= $padding ?>; font-family: <?= $fontFamily ?>; font-size: <?= $fontSize ?>; background: #fafafa;">
-        <div style="font-weight: bold; text-transform: uppercase; margin-bottom: 8px; font-family: <?= $fontFamily ?>;">Terms &amp; Conditions Apply</div>
+    <div style="margin-top: <?= $marginTop ?>; border: 1px solid #888; padding: <?= $padding ?>; font-family: <?= $fontFamily ?>; font-size: <?= $fontSize ?>; background: #fafafa;">
+        <div style="font-weight: bold; text-transform: uppercase; margin-bottom: <?= $titleMargin ?>; font-family: <?= $fontFamily ?>;">Terms &amp; Conditions Apply</div>
         <ol style="margin: 0; padding-left: <?= $indent ?>; font-family: <?= $fontFamily ?>;">
-            <li style="margin-bottom: 4px;">Goods are sold <strong>as is (Voetstoots)</strong>.</li>
-            <li style="margin-bottom: 4px;">No deposit or cash refunds will be issued.</li>
-            <li style="margin-bottom: 4px;">No warranty is provided on any vehicle.</li>
-            <li style="margin-bottom: 4px;">Any approved returns will be subject to a 20% deduction.</li>
+            <li style="margin-bottom: <?= $itemMargin ?>;">Goods are sold <strong>as is (Voetstoots)</strong>.</li>
+            <li style="margin-bottom: <?= $itemMargin ?>;">No deposit or cash refunds will be issued.</li>
+            <li style="margin-bottom: <?= $itemMargin ?>;">No warranty is provided on any vehicle.</li>
+            <li style="margin-bottom: <?= $itemMargin ?>;">Any approved returns will be subject to a 20% deduction.</li>
             <li>No exchange of any vehicle is allowed.</li>
         </ol>
     </div>
@@ -103,21 +106,22 @@ function render_invoice_content(array $sale, array $items, array $company, bool 
     $logoSrc = sales_logo_src($company, $forPdf);
     $watermarkText = sales_invoice_watermark_text($company);
     $fontFamily = 'Arial, Helvetica, sans-serif';
-    $fontSize = $forPdf ? '10px' : '13px';
-    $headerSize = $forPdf ? '16px' : '24px';
-    $metaSize = $forPdf ? '9px' : '12px';
-    $totalSize = $forPdf ? '12px' : '15px';
+    $fontSize = $forPdf ? '12px' : '13px';
+    $headerSize = $forPdf ? '15px' : '24px';
+    $metaSize = $forPdf ? '10px' : '12px';
+    $totalSize = $forPdf ? '13px' : '15px';
     $watermarkSize = $forPdf ? '36px' : '72px';
     $watermarkColor = $forPdf ? '#f0f0f0' : '#d8d8d8';
     $watermarkWeight = $forPdf ? '200' : '300';
     $watermarkOpacity = $forPdf ? '1' : '0.18';
-    $sectionGap = $forPdf ? '12px' : '20px';
-    $headerPaddingBottom = $forPdf ? '10px' : '15px';
+    $sectionGap = $forPdf ? '8px' : '20px';
+    $headerPaddingBottom = $forPdf ? '6px' : '15px';
+    $logoMaxWidth = $forPdf ? '110px' : '200px';
     $wrapperStyle = $forPdf
         ? "font-family: {$fontFamily}; font-size: {$fontSize}; width: 100%; color: #111; position: relative; overflow: hidden; isolation: isolate;"
         : "font-family: {$fontFamily}; font-size: {$fontSize}; max-width: 900px; margin: 0 auto; padding: 20px; color: #111; position: relative; overflow: hidden; isolation: isolate;";
-    $cellPadding = $forPdf ? '3px 5px' : '8px 12px';
-    $bodyRowPadding = $forPdf ? '4px 6px' : '10px 12px';
+    $cellPadding = $forPdf ? '6px 8px' : '8px 12px';
+    $bodyRowPadding = $forPdf ? '7px 8px' : '10px 12px';
     
     ob_start();
     ?>
@@ -131,8 +135,8 @@ function render_invoice_content(array $sale, array $items, array $company, bool 
             <!-- Company Header -->
             <div style="text-align: center; border-bottom: 1px solid #000; padding-bottom: <?= $headerPaddingBottom ?>; margin-bottom: <?= $sectionGap ?>;">
                 <?php if ($logoSrc !== ''): ?>
-                    <div style="margin-bottom: <?= $forPdf ? '6px' : '10px' ?>;">
-                        <img src="<?= h($logoSrc) ?>" alt="Company Logo" style="max-width: 200px; height: auto;">
+                    <div style="margin-bottom: <?= $forPdf ? '4px' : '10px' ?>;">
+                        <img src="<?= h($logoSrc) ?>" alt="Company Logo" style="max-width: <?= $logoMaxWidth ?>; height: auto;">
                     </div>
                 <?php endif; ?>
                 <div style="font-size: <?= $headerSize ?>; font-weight: bold; font-family: <?= $fontFamily ?>;"><?= h($company['company_name']) ?></div>
@@ -275,19 +279,20 @@ function render_invoice_pdf_content(array $sale, array $items, array $company): 
 function render_agreement_content(array $sale, array $items, array $company, bool $forPdf = false): string
 {
     $item = $items[0] ?? [];
-    $signatureGap = $forPdf ? '34px' : '80px';
+    $signatureGap = $forPdf ? '28px' : '80px';
     $logoSrc = sales_logo_src($company, $forPdf);
     $watermarkText = sales_agreement_watermark_text($company);
     $fontFamily = 'Arial, Helvetica, sans-serif';
-    $fontSize = $forPdf ? '10px' : '13px';
-    $headerSize = $forPdf ? '16px' : '24px';
+    $fontSize = $forPdf ? '12px' : '13px';
+    $headerSize = $forPdf ? '15px' : '24px';
     $watermarkSize = $forPdf ? '34px' : '64px';
     $watermarkColor = $forPdf ? '#f0f0f0' : '#d8d8d8';
     $watermarkWeight = $forPdf ? '200' : '300';
     $watermarkOpacity = $forPdf ? '1' : '0.18';
-    $titleSize = $forPdf ? '14px' : '22px';
-    $paragraphGap = $forPdf ? '8px' : '12px';
-    $wrapperPadding = $forPdf ? '8px' : '20px';
+    $titleSize = $forPdf ? '16px' : '22px';
+    $paragraphGap = $forPdf ? '6px' : '12px';
+    $wrapperPadding = $forPdf ? '6px' : '20px';
+    $logoMaxWidth = $forPdf ? '110px' : '200px';
     
     ob_start();
     ?>
@@ -299,12 +304,12 @@ function render_agreement_content(array $sale, array $items, array $company, boo
         
         <div class="agreement-content" style="position: relative; z-index: 3;">
             <?php if ($logoSrc !== ''): ?>
-                <div style="text-align: center; margin-bottom: <?= $forPdf ? '10px' : '20px' ?>;">
-                    <img src="<?= h($logoSrc) ?>" alt="Company Logo" style="max-width: 200px; height: auto;">
+                <div style="text-align: center; margin-bottom: <?= $forPdf ? '8px' : '20px' ?>;">
+                    <img src="<?= h($logoSrc) ?>" alt="Company Logo" style="max-width: <?= $logoMaxWidth ?>; height: auto;">
                 </div>
             <?php endif; ?>
             
-            <h3 style="text-align: center; margin-bottom: <?= $forPdf ? '12px' : '25px' ?>; font-size: <?= $titleSize ?>; font-family: <?= $fontFamily ?>; font-weight: bold;">SALES AGREEMENT</h3>
+            <h3 style="text-align: center; margin-bottom: <?= $forPdf ? '10px' : '25px' ?>; font-size: <?= $titleSize ?>; font-family: <?= $fontFamily ?>; font-weight: bold;">SALES AGREEMENT</h3>
             
             <p style="font-family: <?= $fontFamily ?>; font-size: <?= $fontSize ?>; line-height: <?= $forPdf ? '1.4' : '1.6' ?>; margin-bottom: <?= $paragraphGap ?>;">
                 This Sales Agreement ("Agreement") is made and entered into on this <?= h(date('jS', strtotime($sale['sale_date']))) ?> day of <?= strtoupper(date('F', strtotime($sale['sale_date']))) ?>, <?= h(date('Y', strtotime($sale['sale_date']))) ?>, by and between:

@@ -1,0 +1,39 @@
+commit 1e0227867546c2ad381b5cf8d30e6b3a1d1d4953
+Author: Innocent Emanuel <innocent38318@gmail.com>
+Date:   Thu Jul 23 21:56:57 2026 +0200
+
+    Make the vehicle details page mobile-responsive and cache-safe online.
+    
+    Stack the gallery layout by default, harden asset/API paths for local and production, and shorten CSS/JS cache so deploys show up reliably.
+    
+    Co-authored-by: Cursor <cursoragent@cursor.com>
+
+diff --git a/css/style.css b/css/style.css
+index b9ad8a8..a076409 100644
+--- a/css/style.css
++++ b/css/style.css
+@@ -636,13 +636,23 @@ textarea {
+   font-size: 0.9rem;
+ }
+ 
++.details-page {
++  overflow-x: hidden;
++}
++
+ .details-layout {
+   display: grid;
+-  grid-template-columns: 1.5fr 1fr;
++  grid-template-columns: 1fr;
+   gap: 1.2rem;
+   margin-top: 1rem;
+ }
+ 
++@media (min-width: 1101px) {
++  .details-layout {
++    grid-template-columns: 1.5fr 1fr;
++  }
++}
++
+ .gallery-panel,
+ .info-panel,
+ .tab-panel,

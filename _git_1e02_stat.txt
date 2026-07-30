@@ -1,0 +1,23 @@
+commit 1e0227867546c2ad381b5cf8d30e6b3a1d1d4953
+Author: Innocent Emanuel <innocent38318@gmail.com>
+Date:   Thu Jul 23 21:56:57 2026 +0200
+
+    Make the vehicle details page mobile-responsive and cache-safe online.
+    
+    Stack the gallery layout by default, harden asset/API paths for local and production, and shorten CSS/JS cache so deploys show up reliably.
+    
+    Co-authored-by: Cursor <cursoragent@cursor.com>
+
+ .htaccess          |  16 ++++-
+ about.php          |   2 +-
+ contact.php        |  36 +++++++++---
+ css/responsive.css | 169 ++++++++++++++++++++++++++++++++++++++++++++++++++---
+ css/style.css      |  12 +++-
+ footer.php         |  82 ++++++++++++++++++++++----
+ header.php         |  17 ++++--
+ index.html         |  14 +++--
+ index.php          |   2 +-
+ js/gallery.js      |   6 +-
+ js/main.js         |  40 +++++++++++--
+ vehicle.php        |  20 ++++++-
+ 12 files changed, 364 insertions(+), 52 deletions(-)

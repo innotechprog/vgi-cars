@@ -187,6 +187,44 @@ class CarService
         return $stmt->fetchAll();
     }
 
+    public function inventorySummary(): array
+    {
+        $stmt = $this->db->query('SELECT
+                COUNT(*) AS total_cars,
+                SUM(CASE WHEN visibility = "Yes" THEN 1 ELSE 0 END) AS visible_cars,
+                SUM(CASE WHEN visibility <> "Yes" THEN 1 ELSE 0 END) AS hidden_cars,
+                COALESCE(SUM(CASE WHEN visibility = "Yes" THEN price ELSE 0 END), 0) AS stock_value,
+                COALESCE(AVG(CASE WHEN visibility = "Yes" THEN price END), 0) AS avg_price
+            FROM cars');
+        $row = $stmt->fetch() ?: [];
+
+        return [
+            'total_cars' => (int) ($row['total_cars'] ?? 0),
+            'visible_cars' => (int) ($row['visible_cars'] ?? 0),
+            'hidden_cars' => (int) ($row['hidden_cars'] ?? 0),
+            'stock_value' => (float) ($row['stock_value'] ?? 0),
+            'avg_price' => (float) ($row['avg_price'] ?? 0),
+        ];
+    }
+
+    public function countByMake(int $limit = 10, bool $visibleOnly = true): array
+    {
+        $limit = max(1, min(50, $limit));
+        $where = $visibleOnly ? 'WHERE visibility = "Yes"' : '';
+        $stmt = $this->db->prepare("SELECT
+                COALESCE(NULLIF(TRIM(make), ''), 'Unknown') AS make_name,
+                COUNT(*) AS total,
+                COALESCE(SUM(price), 0) AS stock_value
+            FROM cars
+            {$where}
+            GROUP BY make_name
+            ORDER BY total DESC, make_name ASC
+            LIMIT :limit");
+        $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
+        $stmt->execute();
+        return $stmt->fetchAll();
+    }
+
     public function find(int $carId): ?array
     {
         $stmt = $this->db->prepare('SELECT * FROM cars WHERE car_id = :id LIMIT 1');
@@ -915,6 +953,135 @@ class SalesService
         $stmt = $this->db->prepare('SELECT * FROM sale_items WHERE sale_id = :sale_id ORDER BY sale_item_id ASC');
         $stmt->execute(['sale_id' => $saleId]);
         return $stmt->fetchAll();
+    }
+
+    public function salesSummary(array $filters = []): array
+    {
+        [$where, $params] = $this->buildReportFilters($filters);
+        $stmt = $this->db->prepare('SELECT
+                COUNT(*) AS total_sales,
+                COALESCE(SUM(s.total_amount), 0) AS total_revenue,
+                COALESCE(SUM(s.deposit_amount), 0) AS total_deposits,
+                COALESCE(SUM(s.outstanding_amount), 0) AS total_outstanding,
+                COALESCE(AVG(s.total_amount), 0) AS avg_sale
+            FROM sales s
+            WHERE ' . implode(' AND ', $where));
+        $stmt->execute($params);
+        $row = $stmt->fetch() ?: [];
+
+        return [
+            'total_sales' => (int) ($row['total_sales'] ?? 0),
+            'total_revenue' => (float) ($row['total_revenue'] ?? 0),
+            'total_deposits' => (float) ($row['total_deposits'] ?? 0),
+            'total_outstanding' => (float) ($row['total_outstanding'] ?? 0),
+            'avg_sale' => (float) ($row['avg_sale'] ?? 0),
+        ];
+    }
+
+    public function revenueByMonth(array $filters = [], int $months = 12): array
+    {
+        $months = max(1, min(36, $months));
+        [$where, $params] = $this->buildReportFilters($filters);
+        $where[] = "s.sale_date >= DATE_SUB(CURDATE(), INTERVAL {$months} MONTH)";
+
+        $stmt = $this->db->prepare('SELECT
+                DATE_FORMAT(s.sale_date, "%Y-%m") AS month_key,
+                DATE_FORMAT(s.sale_date, "%b %Y") AS month_label,
+                COUNT(*) AS total_sales,
+                COALESCE(SUM(s.total_amount), 0) AS total_revenue
+            FROM sales s
+            WHERE ' . implode(' AND ', $where) . '
+            GROUP BY month_key, month_label
+            ORDER BY month_key ASC');
+        $stmt->execute($params);
+        return $stmt->fetchAll();
+    }
+
+    public function revenueByBrand(array $filters = []): array
+    {
+        [$where, $params] = $this->buildReportFilters($filters);
+        $stmt = $this->db->prepare('SELECT
+                s.sale_brand,
+                COUNT(*) AS total_sales,
+                COALESCE(SUM(s.total_amount), 0) AS total_revenue
+            FROM sales s
+            WHERE ' . implode(' AND ', $where) . '
+            GROUP BY s.sale_brand
+            ORDER BY total_revenue DESC');
+        $stmt->execute($params);
+        return $stmt->fetchAll();
+    }
+
+    public function topMakesSold(int $limit = 8, array $filters = []): array
+    {
+        $limit = max(1, min(30, $limit));
+        [$where, $params] = $this->buildReportFilters($filters, 's');
+        $stmt = $this->db->prepare('SELECT
+                COALESCE(NULLIF(TRIM(si.vehicle_make), ""), "Unknown") AS make_name,
+                COUNT(*) AS units_sold,
+                COALESCE(SUM(si.line_total), 0) AS total_revenue
+            FROM sale_items si
+            INNER JOIN sales s ON s.sale_id = si.sale_id
+            WHERE ' . implode(' AND ', $where) . '
+            GROUP BY make_name
+            ORDER BY units_sold DESC, total_revenue DESC
+            LIMIT :limit');
+        foreach ($params as $key => $value) {
+            $stmt->bindValue(':' . $key, $value);
+        }
+        $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
+        $stmt->execute();
+        return $stmt->fetchAll();
+    }
+
+    public function topCustomers(int $limit = 10, array $filters = []): array
+    {
+        $limit = max(1, min(50, $limit));
+        [$where, $params] = $this->buildReportFilters($filters, 's');
+        $stmt = $this->db->prepare('SELECT
+                c.customer_id,
+                c.first_names,
+                c.last_name,
+                c.cellphone,
+                c.email,
+                COUNT(s.sale_id) AS total_sales,
+                COALESCE(SUM(s.total_amount), 0) AS total_spent,
+                MAX(s.sale_date) AS last_purchase_date
+            FROM sales s
+            INNER JOIN customers c ON c.customer_id = s.customer_id
+            WHERE ' . implode(' AND ', $where) . '
+            GROUP BY c.customer_id, c.first_names, c.last_name, c.cellphone, c.email
+            ORDER BY total_spent DESC, total_sales DESC
+            LIMIT :limit');
+        foreach ($params as $key => $value) {
+            $stmt->bindValue(':' . $key, $value);
+        }
+        $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
+        $stmt->execute();
+        return $stmt->fetchAll();
+    }
+
+    private function buildReportFilters(array $filters, string $alias = 's'): array
+    {
+        $where = ['1=1'];
+        $params = [];
+
+        if (!empty($filters['from'])) {
+            $where[] = "{$alias}.sale_date >= :from_date";
+            $params['from_date'] = $filters['from'];
+        }
+
+        if (!empty($filters['to'])) {
+            $where[] = "{$alias}.sale_date <= :to_date";
+            $params['to_date'] = $filters['to'];
+        }
+
+        if (!empty($filters['sale_brand']) && in_array($filters['sale_brand'], ['sb_autogroup', 'vgi_cars'], true)) {
+            $where[] = "{$alias}.sale_brand = :sale_brand";
+            $params['sale_brand'] = $filters['sale_brand'];
+        }
+
+        return [$where, $params];
     }
 
     private function upsertCustomer(array $data): int
