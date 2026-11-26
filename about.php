@@ -108,6 +108,6 @@ $footerWhyItems = [
     'Trusted buying support',
     'Enthusiast-led service',
 ];
-$footerScripts = ['js/main.js?v=20260723c'];
+$footerScripts = ['js/main.js?v=20261126a'];
 require __DIR__ . '/footer.php';
 ?>

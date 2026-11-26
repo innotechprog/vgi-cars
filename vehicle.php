@@ -128,6 +128,6 @@ require __DIR__ . '/header.php';
 
 <?php
 $footerIntro = 'Classic motoring heritage, curated with precision and trust.';
-$footerScripts = ['js/main.js?v=20260723c', 'js/gallery.js?v=20260723c', 'js/finance.js?v=20260723c'];
+$footerScripts = ['js/main.js?v=20261126a', 'js/gallery.js?v=20261126a', 'js/finance.js?v=20261126a'];
 require __DIR__ . '/footer.php';
 ?>

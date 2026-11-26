@@ -68,14 +68,34 @@ function formatMileage(value) {
   return `${currency.format(value)} km`;
 }
 
+function toWhatsAppNumber(phone, fallback = "27789796523") {
+  let digits = String(phone || "").replace(/\D/g, "");
+  if (!digits) {
+    return fallback;
+  }
+
+  if (digits.startsWith("00")) {
+    digits = digits.slice(2);
+  }
+
+  if (digits.startsWith("0")) {
+    digits = `27${digits.slice(1)}`;
+  }
+
+  if (/^[6-8]\d{8}$/.test(digits)) {
+    digits = `27${digits}`;
+  }
+
+  return digits || fallback;
+}
+
 function updateWhatsAppLink(vehicle = null) {
   const link = document.querySelector('.whatsapp-float');
   if (!link) {
     return;
   }
 
-  const configured = String(link.getAttribute('data-wa-number') || '').replace(/\D/g, '');
-  const baseNumber = configured || '27789796523';
+  const baseNumber = toWhatsAppNumber(link.getAttribute('data-wa-number'));
   const message = vehicle
     ? `Hello VGi Cars, I would like to chat about ${vehicle.name}. ${window.location.href}`
     : 'Hello VGi Cars, I would like to chat about a vehicle.';

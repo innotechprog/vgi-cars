@@ -5,7 +5,7 @@ $pageKeywords = $pageKeywords ?? 'cars for sale, buy cars, sell cars, used cars,
 $activePage = $activePage ?? '';
 $contactHref = $contactHref ?? 'contact';
 $buyCarHref = $buyCarHref ?? 'index#inventory';
-$assetVersion = '20260723c';
+$assetVersion = '20261126a';
 $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
 $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
 $requestUri = $_SERVER['REQUEST_URI'] ?? '/';

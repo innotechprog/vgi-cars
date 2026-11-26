@@ -31,10 +31,7 @@ $siteEmail = trim((string) $settingsService->get('site_contact_email', 'info@vgi
 if ($siteEmail === '') {
   $siteEmail = trim((string) $settingsService->get('smtp_from_email', $profileEmail));
 }
-$digitsPhone = preg_replace('/[^0-9]/', '', $sitePhone);
-if ($digitsPhone === '') {
-  $digitsPhone = '27789796523';
-}
+$digitsPhone = whatsapp_number($sitePhone, '27789796523');
 $whatsAppContactHref = 'https://wa.me/' . $digitsPhone . '?text=Hello%20VGi%20Cars%2C%20I%20would%20like%20to%20enquire%20about%20a%20vehicle.';
 
 $pageTitle = 'VGi Cars | Contact Us';
@@ -177,6 +174,6 @@ require __DIR__ . '/header.php';
 <?php
 $footerId = 'contact-footer';
 $footerIntro = 'Contact VGi Cars for vehicle enquiries, sourcing requests, and viewing arrangements handled with clarity and attention to detail.';
-$footerScripts = ['js/main.js?v=20260723c'];
+$footerScripts = ['js/main.js?v=20261126a'];
 require __DIR__ . '/footer.php';
 ?>

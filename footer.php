@@ -7,7 +7,7 @@ $footerWhyItems = $footerWhyItems ?? [
     'Trusted buying support',
     'Enthusiast-led service',
 ];
-$footerScripts = $footerScripts ?? ['js/main.js?v=20260723c'];
+$footerScripts = $footerScripts ?? ['js/main.js?v=20261126a'];
 $whatsAppHref = $whatsAppHref ?? 'https://wa.me/27789796523?text=Hello%20VGi%20Cars%2C%20I%20would%20like%20to%20chat%20about%20a%20vehicle.';
 
 if (!isset($assetBase)) {
@@ -87,10 +87,10 @@ if ($siteEmail === '') {
   $siteEmail = $setting('smtp_from_email', $profileFallback['email']);
 }
 
-$settingPhone = preg_replace('/[^0-9]/', '', $sitePhone);
-if ($settingPhone === '') {
-  $settingPhone = '27789796523';
+if (!function_exists('whatsapp_number')) {
+  require_once __DIR__ . '/includes/helpers.php';
 }
+$settingPhone = whatsapp_number($sitePhone, '27789796523');
 
 $defaultWhatsapp = 'https://wa.me/' . $settingPhone . '?text=Hello%20VGi%20Cars%2C%20I%20would%20like%20to%20chat%20about%20a%20vehicle.';
 $whatsAppHref = $defaultWhatsapp;
